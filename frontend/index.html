@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NYC Taxi Data Explorer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <h1 class="logo">NYC Taxi Explorer</h1>
+                <p class="subtitle">Understanding Urban Mobility Patterns in New York City</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+
+            <section class="stats-overview">
+                <h2 class="section-title">Overview Statistics</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">&#128665;</div>
+                        <div class="stat-info">
+                            <h3 class="stat-value" id="total-trips">Loading...</h3>
+                            <p class="stat-label">Total Trips</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">&#128176;</div>
+                        <div class="stat-info">
+                            <h3 class="stat-value" id="total-revenue">Loading...</h3>
+                            <p class="stat-label">Total Revenue</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">&#128200;</div>
+                        <div class="stat-info">
+                            <h3 class="stat-value" id="avg-fare">Loading...</h3>
+                            <p class="stat-label">Average Fare</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">&#128663;</div>
+                        <div class="stat-info">
+                            <h3 class="stat-value" id="avg-distance">Loading...</h3>
+                            <p class="stat-label">Average Distance</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="filters-section">
+                <h2 class="section-title">Filter Data</h2>
+                <div class="filters-container">
+                    <div class="filter-group">
+                        <label for="borough-filter">Pickup Borough</label>
+                        <select id="borough-filter" class="filter-select">
+                            <option value="">All Boroughs</option>
+                            <option value="Manhattan">Manhattan</option>
+                            <option value="Brooklyn">Brooklyn</option>
+                            <option value="Queens">Queens</option>
+                            <option value="Bronx">Bronx</option>
+                            <option value="Staten Island">Staten Island</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="min-fare">Minimum Fare</label>
+                        <input type="number" id="min-fare" class="filter-input" placeholder="0.00" step="0.01">
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="max-fare">Maximum Fare</label>
+                        <input type="number" id="max-fare" class="filter-input" placeholder="100.00" step="0.01">
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="payment-type">Payment Type</label>
+                        <select id="payment-type" class="filter-select">
+                            <option value="">All Types</option>
+                            <option value="1">Credit Card</option>
+                            <option value="2">Cash</option>
+                            <option value="3">No Charge</option>
+                            <option value="4">Dispute</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-actions">
+                        <button id="apply-filters" class="btn btn-primary">Apply Filters</button>
+                        <button id="reset-filters" class="btn btn-secondary">Reset</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="charts-section">
+                <div class="charts-grid">
+
+                    <div class="chart-container">
+                        <h3 class="chart-title">Trips by Hour of Day</h3>
+                        <canvas id="hourly-chart"></canvas>
+                    </div>
+
+                    <div class="chart-container">
+                        <h3 class="chart-title">Revenue by Borough</h3>
+                        <canvas id="borough-chart"></canvas>
+                    </div>
+
+                    <div class="chart-container">
+                        <h3 class="chart-title">Payment Methods Distribution</h3>
+                        <canvas id="payment-chart"></canvas>
+                    </div>
+
+                    <div class="chart-container">
+                        <h3 class="chart-title">Trip Distance Distribution</h3>
+                        <canvas id="distance-chart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <section class="insights-section">
+                <h2 class="section-title">Key Insights</h2>
+                <div class="insights-grid">
+                    <div class="insight-card">
+                        <h3 class="insight-title">Peak Hours Analysis</h3>
+                        <div class="insight-content" id="insight-peak-hours">
+                            <p>Loading insights...</p>
+                        </div>
+                    </div>
+
+                    <div class="insight-card">
+                        <h3 class="insight-title">Borough Performance</h3>
+                        <div class="insight-content" id="insight-boroughs">
+                            <p>Loading insights...</p>
+                        </div>
+                    </div>
+
+                    <div class="insight-card">
+                        <h3 class="insight-title">Payment Behavior</h3>
+                        <div class="insight-content" id="insight-payments">
+                            <p>Loading insights...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="trips-section">
+                <h2 class="section-title">Recent Trips</h2>
+                <div class="ranking-controls">
+                    <div class="control-group">
+                        <label>Rank By:</label>
+                        <select id="rank-by" class="filter-select">
+                            <option value="fare">Fare Amount</option>
+                            <option value="distance">Distance</option>
+                            <option value="duration">Duration</option>
+                            <option value="tip">Tip Percentage</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label>Order:</label>
+                        <select id="rank-order" class="filter-select">
+                            <option value="desc">Highest First</option>
+                            <option value="asc">Lowest First</option>
+                        </select>
+                    </div>
+                    <button id="apply-ranking" class="btn btn-primary">Apply Ranking</button>
+                </div>
+                <div class="algorithm-info" id="algorithm-info"></div>
+                <div class="trips-table-container">
+                    <table class="trips-table">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Pickup Zone</th>
+                                <th>Dropoff Zone</th>
+                                <th>Distance</th>
+                                <th>Duration</th>
+                                <th>Fare</th>
+                                <th>Tip</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trips-tbody">
+                            <tr>
+                                <td colspan="7" class="loading-cell">Loading trip data...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>NYC Taxi Data Explorer - Team 6</p>
+            <p>Methode Duhujubumwe | Cindy Saro Teta | MUTONI Keira | Sylivie TUMUKUNDE</p>
+            <p>Data Source: NYC Taxi and Limousine Commission</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/main.js"></script>
+</body>
+
+</html>
