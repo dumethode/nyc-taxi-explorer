@@ -1,0 +1,8 @@
+DATA QUALITY LOG
+================================================================================
+
+[2026-02-16 00:48:15] Loaded 7667792 records from CSV file
+[2026-02-16 00:48:15] Column 'congestion_surcharge' has 4855978 missing values (63.33%)
+[2026-02-16 00:48:29] Removed 205847 outlier records (2.68%)
+[2026-02-16 00:48:35] 1655 trips have unknown pickup locations
+[2026-02-16 00:48:35] 13961 trips have unknown dropoff locations
