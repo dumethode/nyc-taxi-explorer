@@ -39,11 +39,8 @@ class DatabaseManager:
 
         zones_df = pd.read_csv(zone_csv_path)
 
-        zones_df.to_sql('zones', self.connection, if_exists='replace', index=False,
-                        dtype={'LocationID': 'INTEGER',
-                               'Borough': 'TEXT',
-                               'Zone': 'TEXT',
-                               'service_zone': 'TEXT'})
+        zones_df.to_sql('zones', self.connection,
+                        if_exists='replace', index=False)
 
         cursor = self.connection.cursor()
         cursor.execute("SELECT COUNT(*) as count FROM zones")
@@ -92,15 +89,15 @@ class DatabaseManager:
         query = """
             SELECT 
                 t.*,
-                pz.borough as pickup_borough,
-                pz.zone as pickup_zone,
-                dz.borough as dropoff_borough,
-                dz.zone as dropoff_zone,
+                pz.Borough as pickup_borough,
+                pz.Zone as pickup_zone,
+                dz.Borough as dropoff_borough,
+                dz.Zone as dropoff_zone,
                 pt.payment_name,
                 rc.rate_name
             FROM trips t
-            LEFT JOIN zones pz ON t.pickup_location_id = pz.location_id
-            LEFT JOIN zones dz ON t.dropoff_location_id = dz.location_id
+            LEFT JOIN zones pz ON t.pickup_location_id = pz.LocationID
+            LEFT JOIN zones dz ON t.dropoff_location_id = dz.LocationID
             LEFT JOIN payment_types pt ON t.payment_type_id = pt.payment_type_id
             LEFT JOIN rate_codes rc ON t.rate_code_id = rc.rate_code_id
             WHERE 1=1
@@ -118,11 +115,11 @@ class DatabaseManager:
                 params.append(filters['max_fare'])
 
             if 'pickup_borough' in filters:
-                query += " AND pz.borough = ?"
+                query += " AND pz.Borough = ?"
                 params.append(filters['pickup_borough'])
 
             if 'dropoff_borough' in filters:
-                query += " AND dz.borough = ?"
+                query += " AND dz.Borough = ?"
                 params.append(filters['dropoff_borough'])
 
             if 'start_date' in filters:
@@ -190,14 +187,15 @@ class DatabaseManager:
 
         cursor.execute("""
             SELECT 
-                z.borough,
+                z.Borough as borough,
                 COUNT(*) as trip_count,
                 SUM(t.total_amount) as total_revenue,
                 AVG(t.total_amount) as avg_fare,
                 AVG(t.trip_distance) as avg_distance
             FROM trips t
-            JOIN zones z ON t.pickup_location_id = z.location_id
-            GROUP BY z.borough
+            JOIN zones z ON t.pickup_location_id = z.LocationID
+            WHERE z.Borough IS NOT NULL AND z.Borough != 'Unknown'
+            GROUP BY z.Borough
             ORDER BY trip_count DESC
         """)
 
@@ -229,16 +227,17 @@ class DatabaseManager:
 
         cursor.execute("""
             SELECT 
-                pz.zone as pickup_zone,
-                pz.borough as pickup_borough,
-                dz.zone as dropoff_zone,
-                dz.borough as dropoff_borough,
+                pz.Zone as pickup_zone,
+                pz.Borough as pickup_borough,
+                dz.Zone as dropoff_zone,
+                dz.Borough as dropoff_borough,
                 COUNT(*) as trip_count,
                 AVG(t.total_amount) as avg_fare,
                 AVG(t.trip_distance) as avg_distance
             FROM trips t
-            JOIN zones pz ON t.pickup_location_id = pz.location_id
-            JOIN zones dz ON t.dropoff_location_id = dz.location_id
+            JOIN zones pz ON t.pickup_location_id = pz.LocationID
+            JOIN zones dz ON t.dropoff_location_id = dz.LocationID
+            WHERE pz.Zone IS NOT NULL AND dz.Zone IS NOT NULL
             GROUP BY t.pickup_location_id, t.dropoff_location_id
             ORDER BY trip_count DESC
             LIMIT ?
