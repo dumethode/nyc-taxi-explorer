@@ -97,7 +97,6 @@ function generateBoroughInsight(data) {
 function generatePaymentInsight(data) {
     const sortedByCount = data.slice().sort((a, b) => b.trip_count - a.trip_count);
     const topPayment = sortedByCount[0];
-    const secondPayment = sortedByCount[1];
 
     const totalTrips = data.reduce((sum, p) => sum + p.trip_count, 0);
     const topPercentage = ((topPayment.trip_count / totalTrips) * 100).toFixed(1);
@@ -149,6 +148,11 @@ function displayRankedTrips(trips) {
     const tbody = document.getElementById('trips-tbody');
     tbody.innerHTML = '';
 
+    if (!trips || trips.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="loading-cell">No trips found matching filters</td></tr>';
+        return;
+    }
+
     trips.forEach((trip, index) => {
         const row = document.createElement('tr');
 
@@ -193,6 +197,8 @@ function setupEventListeners() {
 }
 
 async function applyFilters() {
+    console.log('Apply filters clicked');
+
     const filters = {
         min_fare: document.getElementById('min-fare').value,
         max_fare: document.getElementById('max-fare').value,
@@ -206,10 +212,58 @@ async function applyFilters() {
 
     console.log('Applying filters:', filters);
 
-    await loadRankedTrips();
+    try {
+        const tbody = document.getElementById('trips-tbody');
+        tbody.innerHTML = '<tr><td colspan="7" class="loading-cell">Loading filtered trips...</td></tr>';
+
+        const data = await API.getTrips(filters, 100);
+
+        console.log('Filter response:', data);
+
+        if (data && data.success && data.trips) {
+            displayFilteredTrips(data.trips);
+        } else {
+            tbody.innerHTML = '<tr><td colspan="7" class="loading-cell">No trips found matching filters</td></tr>';
+        }
+    } catch (error) {
+        console.error('Error applying filters:', error);
+        const tbody = document.getElementById('trips-tbody');
+        tbody.innerHTML = '<tr><td colspan="7" class="loading-cell">Error loading filtered trips</td></tr>';
+    }
+}
+
+function displayFilteredTrips(trips) {
+    const tbody = document.getElementById('trips-tbody');
+    tbody.innerHTML = '';
+
+    if (!trips || trips.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="loading-cell">No trips found matching your filters. Try adjusting the criteria.</td></tr>';
+        return;
+    }
+
+    const algorithmInfo = document.getElementById('algorithm-info');
+    algorithmInfo.innerHTML = `<strong>Showing ${trips.length} trips matching your filters</strong>`;
+
+    trips.forEach((trip, index) => {
+        const row = document.createElement('tr');
+
+        row.innerHTML = `
+            <td>${index + 1}</td>
+            <td>${trip.pickup_zone || 'Unknown'}</td>
+            <td>${trip.dropoff_zone || 'Unknown'}</td>
+            <td>${formatDistance(trip.trip_distance)}</td>
+            <td>${formatDuration(trip.trip_duration_minutes)}</td>
+            <td>${formatCurrency(trip.total_amount)}</td>
+            <td>${trip.tip_percentage ? trip.tip_percentage.toFixed(1) + '%' : 'N/A'}</td>
+        `;
+
+        tbody.appendChild(row);
+    });
 }
 
 function resetFilters() {
+    console.log('Reset filters clicked');
+
     document.getElementById('min-fare').value = '';
     document.getElementById('max-fare').value = '';
     document.getElementById('borough-filter').value = '';
@@ -219,8 +273,12 @@ function resetFilters() {
 }
 
 async function applyRanking() {
+    console.log('Apply ranking clicked');
+
     const rankBy = document.getElementById('rank-by').value;
     const order = document.getElementById('rank-order').value;
+
+    console.log('Ranking by:', rankBy, order);
 
     await loadRankedTrips(rankBy, order);
 }
